@@ -1,0 +1,834 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PlateMind — AI picks that match how you want to eat</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0B0C0F',
+        'on-background': '#F2F0F4',
+        'surface': '#14161A',
+        'on-surface': '#F2F0F4',
+        'surface-elevated': '#1C1F26',
+        'on-surface-elevated': '#F2F0F4',
+        'on-surface-muted': '#9E9EA4',
+        'accent': '#E8A54B',
+        'on-accent': '#2A1700',
+        'accent-hover': '#F0B462',
+        'accent-subtle': '#261E14',
+        'on-accent-subtle': '#FFDDB7',
+        'outline': '#2A2D35',
+        'outline-strong': '#3D414D',
+        'fallback-container': '#1E1A14',
+        'on-fallback-container': '#E6C094',
+        'error-container': '#281517',
+        'on-error-container': '#FFB4AB',
+        'error-outline': '#5E2A2E',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '48px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '60px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+        'skeleton-shimmer': '1600ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'skeleton-shimmer': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'skeleton-shimmer': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    /* Subtle evening-dining warm amber atmosphere */
+    .dining-atmosphere {
+      background-color: #0B0C0F;
+      background-image:
+        radial-gradient(ellipse 70% 42% at 22% 0%, rgba(232, 165, 75, 0.09) 0%, rgba(232, 165, 75, 0.02) 48%, transparent 75%),
+        radial-gradient(ellipse 55% 38% at 85% 12%, rgba(194, 132, 45, 0.05) 0%, transparent 70%);
+    }
+
+    /* Calm linen-like low-contrast texture */
+    .dining-texture {
+      background-image: radial-gradient(rgba(242, 240, 244, 0.025) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    @keyframes fadeInResults {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-results-enter {
+      animation: fadeInResults 280ms cubic-bezier(0.2, 0, 0, 1) both;
+    }
+
+    @keyframes calmShimmer {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.85; }
+    }
+    .animate-calm-shimmer {
+      animation: calmShimmer 1600ms ease-in-out infinite;
+    }
+
+    @keyframes calmSpin {
+      to { transform: rotate(360deg); }
+    }
+    .animate-calm-spin {
+      animation: calmSpin 900ms linear infinite;
+    }
+
+    /* Custom range slider track & thumb */
+    input[type="range"].platemind-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      background: #2A2D35;
+      border-radius: 4px;
+      outline: none;
+    }
+    input[type="range"].platemind-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background: #E8A54B;
+      border: 2px solid #0B0C0F;
+      cursor: pointer;
+      transition: transform 150ms ease-out, background-color 150ms ease-out;
+    }
+    input[type="range"].platemind-slider::-webkit-slider-thumb:hover {
+      background: #F0B462;
+      transform: scale(1.08);
+    }
+    input[type="range"].platemind-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background: #E8A54B;
+      border: 2px solid #0B0C0F;
+      cursor: pointer;
+    }
+
+    .suggest-panel { scrollbar-width: thin; scrollbar-color: #3D414D transparent; }
+    .suggest-option[aria-selected="true"] { background: #261E14; color: #FFDDB7; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-results-enter,
+      .animate-calm-shimmer,
+      .animate-calm-spin {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased selection:bg-accent-subtle selection:text-on-accent-subtle">
+
+  <div class="min-h-[1024px] dining-atmosphere relative" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="min-h-[1024px] dining-texture" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="max-w-7xl mx-auto px-page-margin py-section">
+
+        <!-- TOP BRAND HEADER -->
+        <header class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg pb-gutter-xl mb-gutter-xl border-b border-outline">
+          <div>
+            <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-background tracking-tight">
+              PlateMind
+            </h1>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-muted mt-gutter-xs">
+              AI picks that match how you want to eat.
+            </p>
+          </div>
+          <p id="api-status" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums" aria-live="polite">
+            Connecting…
+          </p>
+        </header>
+
+        <!-- MAIN TWO-COLUMN COMPOSITION: PREFERENCES (LEFT) -> RESULTS (RIGHT) -->
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+          <!-- LEFT COLUMN: PREFERENCE FORM -->
+          <section aria-labelledby="preferences-heading" class="lg:col-span-5 xl:col-span-4 bg-surface border border-outline rounded-md p-gutter-lg">
+            <div class="mb-gutter-lg">
+              <h2 id="preferences-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+                Dining preferences
+              </h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted mt-gutter-xs">
+                Tell PlateMind what kind of evening you’re planning.
+              </p>
+            </div>
+
+            <form id="preference-form" class="flex flex-col gap-gutter-lg" novalidate>
+
+              <!-- 1. Location (free-text; suggestions from dataset, not a forced dropdown) -->
+              <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+                <div class="flex items-baseline justify-between gap-gutter-sm">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Location</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">City or area</span>
+                </div>
+                <div class="relative flex items-center" data-autocomplete>
+                  <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-on-surface-muted absolute left-3 pointer-events-none">location_on</span>
+                  <input id="input-location" type="text" value="Bangalore" placeholder="Bangalore, Koramangala, Whitefield…" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="location-suggestions" class="w-full pl-9 pr-3.5 py-2.5 rounded bg-surface-elevated border border-outline-strong text-on-surface placeholder:text-on-surface-muted font-body text-body-md focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors duration-state-change ease-state-change">
+                  <ul id="location-suggestions" role="listbox" hidden class="suggest-panel absolute left-0 right-0 top-full mt-1 z-20 max-h-64 overflow-y-auto rounded bg-surface-elevated border border-outline-strong py-1"></ul>
+                </div>
+              </label>
+
+              <!-- 2. Budget (Segmented Control) -->
+              <fieldset class="flex flex-col gap-gutter-xs">
+                <legend data-design-text-token="label-md" class="font-label text-label-md text-on-surface mb-gutter-xs">Budget</legend>
+                <div role="radiogroup" aria-label="Budget tier" class="grid grid-cols-3 bg-surface-elevated border border-outline-strong rounded p-1 gap-1">
+                  <button type="button" role="radio" aria-checked="false" data-budget="Low" class="budget-btn py-2 px-3 rounded-sm font-label text-label-md text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                    <span data-design-text-token="label-md">Low</span>
+                  </button>
+                  <button type="button" role="radio" aria-checked="true" data-budget="Medium" class="budget-btn py-2 px-3 rounded-sm font-label text-label-md bg-accent-subtle text-on-accent-subtle border border-accent/40 transition-colors duration-state-change ease-state-change">
+                    <span data-design-text-token="label-md">Medium</span>
+                  </button>
+                  <button type="button" role="radio" aria-checked="false" data-budget="High" class="budget-btn py-2 px-3 rounded-sm font-label text-label-md text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                    <span data-design-text-token="label-md">High</span>
+                  </button>
+                </div>
+              </fieldset>
+
+              <!-- 3. Cuisine (Optional) -->
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+                <div class="flex items-baseline justify-between">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Cuisine</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Optional</span>
+                </div>
+                <div class="relative" data-autocomplete>
+                  <input id="input-cuisine" type="text" value="Italian" placeholder="Italian, Chinese…" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cuisine-suggestions" class="w-full px-3.5 py-2.5 rounded bg-surface-elevated border border-outline-strong text-on-surface placeholder:text-on-surface-muted font-body text-body-md focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors duration-state-change ease-state-change">
+                  <ul id="cuisine-suggestions" role="listbox" hidden class="suggest-panel absolute left-0 right-0 top-full mt-1 z-20 max-h-64 overflow-y-auto rounded bg-surface-elevated border border-outline-strong py-1"></ul>
+                </div>
+              </label>
+
+              <!-- 4. Minimum rating (Slider 0-5, default 4.0) -->
+              <label data-component-id="slider-continuous" data-component-type="slider" data-component-variant="continuous" class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Minimum rating</span>
+                  <span id="rating-readout" data-design-text-token="label-lg" class="font-label text-label-lg text-accent tabular-nums">4.0 ★</span>
+                </div>
+                <div class="flex items-center gap-gutter-sm">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">0.0</span>
+                  <input id="input-rating" type="range" min="0" max="5" value="4.0" step="0.1" class="platemind-slider w-full focus:outline-none focus:ring-1 focus:ring-accent">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">5.0</span>
+                </div>
+              </label>
+
+              <!-- 5. Additional preferences (Multiline) -->
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Additional preferences</span>
+                <textarea id="input-notes" rows="3" maxlength="500" placeholder="family-friendly, quiet, quick service…" class="w-full px-3.5 py-2.5 rounded bg-surface-elevated border border-outline-strong text-on-surface placeholder:text-on-surface-muted font-body text-body-md leading-relaxed resize-y focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors duration-state-change ease-state-change"></textarea>
+              </label>
+
+              <!-- Primary & Secondary Actions -->
+              <div class="flex items-center gap-gutter-sm pt-gutter-xs">
+                <!-- COMPONENT: button-primary -->
+                <button id="btn-find" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-accent text-on-accent font-label text-label-lg hover:bg-accent-hover active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface transition-colors duration-state-change ease-state-change disabled:opacity-50 disabled:cursor-not-allowed">
+                  <span id="btn-find-spinner" aria-hidden="true" hidden class="w-4 h-4 border-2 border-on-accent/30 border-t-on-accent rounded-sm animate-calm-spin"></span>
+                  <span id="btn-find-label" data-design-text-token="label-lg">Find restaurants</span>
+                </button>
+
+                <!-- COMPONENT: button-secondary -->
+                <button id="btn-clear" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-3 rounded bg-surface-elevated text-on-surface border border-outline-strong font-label text-label-lg hover:bg-surface hover:border-accent/60 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-lg">Clear</span>
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- RIGHT COLUMN: RESULTS REGION -->
+          <section aria-label="Restaurant recommendations" aria-live="polite" class="lg:col-span-7 xl:col-span-8 flex flex-col gap-gutter-md">
+
+            <!-- STATE 4: FALLBACK BANNER -->
+            <div id="state-fallback-banner" hidden role="region" aria-label="Fallback ranking notice" data-component-id="banner-warning" data-component-type="banner" data-component-variant="warning" class="flex items-center gap-gutter-sm px-gutter-md py-3 rounded bg-fallback-container border border-outline text-on-fallback-container animate-results-enter">
+              <span aria-hidden="true" class="material-symbols-outlined text-[18px] shrink-0">info</span>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-fallback-container">
+                AI ranking unavailable — showing top-rated matches instead
+              </p>
+            </div>
+
+            <!-- STATE 5: ERROR BANNER -->
+            <div id="state-error-banner" hidden role="alert" aria-label="Service error" data-component-id="banner-error" data-component-type="banner" data-component-variant="error" class="flex items-center justify-between gap-gutter-md px-gutter-md py-3.5 rounded bg-error-container border border-error-outline text-on-error-container animate-results-enter">
+              <div class="flex items-center gap-gutter-sm">
+                <span aria-hidden="true" class="material-symbols-outlined text-[18px] shrink-0">error_outline</span>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-error-container">
+                  Couldn’t reach the recommendation service. Try again.
+                </p>
+              </div>
+              <button id="btn-retry" type="button" class="px-3.5 py-1.5 rounded bg-surface-elevated border border-error-outline text-on-error-container font-label text-label-md hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-state-change ease-state-change shrink-0">
+                <span data-design-text-token="label-md">Try again</span>
+              </button>
+            </div>
+
+            <!-- STATE 2: LOADING SKELETONS -->
+            <div id="state-loading" hidden class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between pb-gutter-xs border-b border-outline">
+                <div class="flex items-center gap-gutter-sm">
+                  <span aria-hidden="true" class="w-4 h-4 border-2 border-accent/30 border-t-accent rounded-sm animate-calm-spin"></span>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+                    Ranking restaurants…
+                  </p>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Evaluating matches</span>
+              </div>
+
+              <!-- 3 calm skeleton cards -->
+              <div class="bg-surface border border-outline rounded-md p-gutter-lg animate-calm-shimmer">
+                <div class="flex items-center justify-between gap-gutter-md mb-gutter-sm">
+                  <div class="h-5 w-48 bg-surface-elevated rounded-sm"></div>
+                  <div class="h-4 w-28 bg-surface-elevated rounded-sm"></div>
+                </div>
+                <div class="flex gap-gutter-sm mb-gutter-md">
+                  <div class="h-5 w-16 bg-surface-elevated rounded-sm"></div>
+                  <div class="h-5 w-20 bg-surface-elevated rounded-sm"></div>
+                </div>
+                <div class="flex flex-col gap-2">
+                  <div class="h-3.5 w-full bg-surface-elevated rounded-sm"></div>
+                  <div class="h-3.5 w-4/5 bg-surface-elevated rounded-sm"></div>
+                </div>
+              </div>
+
+              <div class="bg-surface border border-outline rounded-md p-gutter-lg animate-calm-shimmer">
+                <div class="flex items-center justify-between gap-gutter-md mb-gutter-sm">
+                  <div class="h-5 w-40 bg-surface-elevated rounded-sm"></div>
+                  <div class="h-4 w-28 bg-surface-elevated rounded-sm"></div>
+                </div>
+                <div class="flex gap-gutter-sm mb-gutter-md">
+                  <div class="h-5 w-20 bg-surface-elevated rounded-sm"></div>
+                  <div class="h-5 w-16 bg-surface-elevated rounded-sm"></div>
+                </div>
+                <div class="flex flex-col gap-2">
+                  <div class="h-3.5 w-full bg-surface-elevated rounded-sm"></div>
+                  <div class="h-3.5 w-3/4 bg-surface-elevated rounded-sm"></div>
+                </div>
+              </div>
+
+              <div class="bg-surface border border-outline rounded-md p-gutter-lg animate-calm-shimmer">
+                <div class="flex items-center justify-between gap-gutter-md mb-gutter-sm">
+                  <div class="h-5 w-52 bg-surface-elevated rounded-sm"></div>
+                  <div class="h-4 w-28 bg-surface-elevated rounded-sm"></div>
+                </div>
+                <div class="flex gap-gutter-sm mb-gutter-md">
+                  <div class="h-5 w-16 bg-surface-elevated rounded-sm"></div>
+                </div>
+                <div class="flex flex-col gap-2">
+                  <div class="h-3.5 w-11/12 bg-surface-elevated rounded-sm"></div>
+                  <div class="h-3.5 w-2/3 bg-surface-elevated rounded-sm"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- STATE 3: EMPTY STATE -->
+            <div id="state-empty" hidden class="bg-surface border border-outline rounded-md p-gutter-xl text-center flex flex-col items-center justify-center min-h-[320px] animate-results-enter">
+              <span aria-hidden="true" class="material-symbols-outlined text-[28px] text-on-surface-muted mb-gutter-md">restaurant</span>
+              <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface mb-gutter-xs">
+                No matching tables found
+              </h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted max-w-md text-pretty mb-gutter-lg">
+                No restaurants matched these filters — try a wider cuisine, lower min rating, or different city
+              </p>
+              <button id="btn-empty-reset" type="button" class="inline-flex items-center justify-center px-gutter-md py-2.5 rounded bg-surface-elevated text-on-surface border border-outline-strong font-label text-label-md hover:border-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-md">Reset filters</span>
+              </button>
+            </div>
+
+            <!-- Idle / welcome before first search -->
+            <div id="state-idle" class="bg-surface border border-outline rounded-md p-gutter-xl text-center flex flex-col items-center justify-center min-h-[320px]">
+              <span aria-hidden="true" class="material-symbols-outlined text-[28px] text-on-surface-muted mb-gutter-md">dining</span>
+              <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface mb-gutter-xs">
+                Ready when you are
+              </h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted max-w-md text-pretty">
+                Set your dining preferences and PlateMind will rank matching restaurants with a short explanation for each pick.
+              </p>
+            </div>
+
+            <!-- STATE 1 & 4: RESULTS LIST (AI OR FALLBACK) -->
+            <div id="state-results" hidden class="flex flex-col gap-gutter-md animate-results-enter">
+              <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-gutter-sm pb-gutter-sm border-b border-outline">
+                <p id="results-summary" data-design-text-token="body-md" class="font-body text-body-md text-on-surface"></p>
+                <div class="flex items-center gap-gutter-sm shrink-0">
+                  <span id="results-candidate-count" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums"></span>
+                  <span aria-hidden="true" class="text-on-surface-muted">·</span>
+                  <span id="results-source-label" data-design-text-token="label-sm" class="font-label text-label-sm text-accent"></span>
+                </div>
+              </div>
+              <div id="results-cards" class="flex flex-col gap-gutter-md"></div>
+            </div>
+
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const API_BASE = (params.get('api') || window.PLATEMIND_API_BASE || '').replace(/\/$/, '');
+
+      const budgetBtns = document.querySelectorAll('.budget-btn');
+      const ratingInput = document.getElementById('input-rating');
+      const ratingReadout = document.getElementById('rating-readout');
+      const form = document.getElementById('preference-form');
+      const btnFind = document.getElementById('btn-find');
+      const btnFindSpinner = document.getElementById('btn-find-spinner');
+      const btnFindLabel = document.getElementById('btn-find-label');
+      const btnClear = document.getElementById('btn-clear');
+      const btnRetry = document.getElementById('btn-retry');
+      const btnEmptyReset = document.getElementById('btn-empty-reset');
+      const apiStatus = document.getElementById('api-status');
+
+      const stateIdle = document.getElementById('state-idle');
+      const stateLoading = document.getElementById('state-loading');
+      const stateEmpty = document.getElementById('state-empty');
+      const stateResults = document.getElementById('state-results');
+      const stateFallbackBanner = document.getElementById('state-fallback-banner');
+      const stateErrorBanner = document.getElementById('state-error-banner');
+      const resultsSummary = document.getElementById('results-summary');
+      const resultsCandidateCount = document.getElementById('results-candidate-count');
+      const resultsSourceLabel = document.getElementById('results-source-label');
+      const resultsCards = document.getElementById('results-cards');
+      const emptyMessage = stateEmpty.querySelector('p');
+
+      let inFlight = false;
+      let lastPreferences = null;
+
+      function apiUrl(path) {
+        return API_BASE + path;
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function selectedBudget() {
+        const active = Array.from(budgetBtns).find((b) => b.getAttribute('aria-checked') === 'true');
+        return (active?.getAttribute('data-budget') || 'Medium').toLowerCase();
+      }
+
+      function setBudget(label) {
+        budgetBtns.forEach((b) => {
+          const isSelected = b.getAttribute('data-budget') === label;
+          b.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+          if (isSelected) {
+            b.classList.add('bg-accent-subtle', 'text-on-accent-subtle', 'border', 'border-accent/40');
+            b.classList.remove('text-on-surface-muted');
+          } else {
+            b.classList.remove('bg-accent-subtle', 'text-on-accent-subtle', 'border', 'border-accent/40');
+            b.classList.add('text-on-surface-muted');
+          }
+        });
+      }
+
+      function setFindLoading(isLoading) {
+        btnFind.disabled = isLoading;
+        btnFindSpinner.hidden = !isLoading;
+        btnFindLabel.textContent = isLoading ? 'Ranking restaurants…' : 'Find restaurants';
+      }
+
+      function setViewState(mode) {
+        stateIdle.hidden = true;
+        stateLoading.hidden = true;
+        stateEmpty.hidden = true;
+        stateResults.hidden = true;
+        stateFallbackBanner.hidden = true;
+        stateErrorBanner.hidden = true;
+
+        if (mode === 'idle') {
+          stateIdle.hidden = false;
+          setFindLoading(false);
+        } else if (mode === 'loading') {
+          stateLoading.hidden = false;
+          setFindLoading(true);
+        } else if (mode === 'empty') {
+          stateEmpty.hidden = false;
+          setFindLoading(false);
+        } else if (mode === 'error') {
+          stateErrorBanner.hidden = false;
+          setFindLoading(false);
+        } else if (mode === 'fallback') {
+          stateFallbackBanner.hidden = false;
+          stateResults.hidden = false;
+          setFindLoading(false);
+        } else {
+          stateResults.hidden = false;
+          setFindLoading(false);
+        }
+      }
+
+      function formatCost(value) {
+        if (value === null || value === undefined || value === '') return '—';
+        const amount = Number(value);
+        if (Number.isNaN(amount)) return escapeHtml(value);
+        return '₹' + Math.round(amount).toLocaleString('en-IN') + ' for two';
+      }
+
+      function formatRating(value) {
+        if (value === null || value === undefined || value === '') return '—';
+        const rating = Number(value);
+        if (Number.isNaN(rating)) return escapeHtml(value);
+        return '★ ' + rating.toFixed(1);
+      }
+
+      function cuisineTags(value) {
+        let items = [];
+        if (Array.isArray(value)) {
+          items = value.map((c) => String(c).trim()).filter(Boolean);
+        } else if (value) {
+          items = String(value).split(/[,/|]/).map((c) => c.trim()).filter(Boolean);
+        }
+        if (!items.length) return '';
+        return items.map((tag) => (
+          '<span class="font-label text-label-sm text-on-surface-muted bg-surface px-2 py-1 rounded-sm border border-outline">' +
+          escapeHtml(tag) +
+          '</span>'
+        )).join('');
+      }
+
+      function renderCards(recommendations) {
+        const sorted = [...recommendations].sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0));
+        resultsCards.innerHTML = sorted.map((item, index) => {
+          const rank = item.rank ?? index + 1;
+          const name = item.name || 'Unknown restaurant';
+          const explanation = (item.explanation || '').trim() || 'A strong match for your filters.';
+          return (
+            '<article class="bg-surface-elevated border border-outline rounded-md p-gutter-lg transition-colors duration-state-change ease-state-change hover:border-outline-strong">' +
+              '<header class="flex flex-wrap items-baseline justify-between gap-gutter-md mb-gutter-sm">' +
+                '<div class="flex items-baseline gap-gutter-sm">' +
+                  '<span class="font-label text-label-md text-accent tabular-nums">#' + escapeHtml(rank) + '</span>' +
+                  '<h3 class="font-title text-title-lg text-on-surface">' + escapeHtml(name) + '</h3>' +
+                '</div>' +
+                '<div class="flex items-center gap-gutter-md shrink-0">' +
+                  '<span class="font-label text-label-lg text-accent tabular-nums">' + formatRating(item.rating) + '</span>' +
+                  '<span class="font-body text-body-md text-on-surface-muted tabular-nums">' + formatCost(item.estimated_cost) + '</span>' +
+                '</div>' +
+              '</header>' +
+              '<div class="flex flex-wrap gap-gutter-sm mb-gutter-sm">' + cuisineTags(item.cuisine) + '</div>' +
+              '<p class="font-body text-body-md text-on-surface-muted text-pretty max-w-prose">' + escapeHtml(explanation) + '</p>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      function renderPayload(payload) {
+        const recommendations = payload.recommendations || [];
+        const source = payload.source || 'empty';
+        const count = payload.candidate_count ?? 0;
+
+        if (!recommendations.length) {
+          emptyMessage.textContent = payload.message ||
+            'No restaurants matched these filters — try a wider cuisine, lower min rating, or different city';
+          setViewState('empty');
+          return;
+        }
+
+        resultsSummary.textContent = payload.summary ||
+          (recommendations.length === 1
+            ? 'One restaurant matched your preferences.'
+            : recommendations.length + ' restaurants ranked for your preferences.');
+        resultsCandidateCount.textContent = count + ' candidate' + (count === 1 ? '' : 's') + ' considered';
+        resultsSourceLabel.textContent = source === 'fallback' ? 'Rating fallback' : 'Powered by AI';
+        renderCards(recommendations);
+        setViewState(source === 'fallback' ? 'fallback' : 'ai');
+      }
+
+      function collectPreferences() {
+        const location = document.getElementById('input-location').value.trim();
+        const cuisine = document.getElementById('input-cuisine').value.trim();
+        const additional = document.getElementById('input-notes').value.trim();
+        const prefs = {
+          location,
+          budget: selectedBudget(),
+          min_rating: Number(ratingInput.value),
+        };
+        if (cuisine) prefs.cuisine = cuisine;
+        if (additional) prefs.additional = additional;
+        return prefs;
+      }
+
+      async function runRecommend(preferences) {
+        if (inFlight) return;
+        if (!preferences.location) {
+          emptyMessage.textContent = 'Please choose or enter a location.';
+          setViewState('empty');
+          return;
+        }
+
+        lastPreferences = preferences;
+        inFlight = true;
+        setViewState('loading');
+
+        try {
+          const response = await fetch(apiUrl('/api/recommend'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(preferences),
+          });
+
+          if (!response.ok) {
+            let detail = 'Couldn’t reach the recommendation service. Try again.';
+            try {
+              const err = await response.json();
+              if (typeof err.detail === 'string') detail = err.detail;
+              else if (Array.isArray(err.detail)) {
+                detail = err.detail.map((d) => d.msg || JSON.stringify(d)).join('; ');
+              }
+            } catch (_) { /* keep default */ }
+            stateErrorBanner.querySelector('p').textContent = detail;
+            setViewState('error');
+            return;
+          }
+
+          const payload = await response.json();
+          renderPayload(payload);
+        } catch (_) {
+          stateErrorBanner.querySelector('p').textContent =
+            'Couldn’t reach the recommendation service. Try again.';
+          setViewState('error');
+        } finally {
+          inFlight = false;
+        }
+      }
+
+      // Native <datalist> hides options that don't match the current text, so a
+      // prefilled value like "Bangalore" would hide most areas. Show the full list
+      // on focus and only filter once the user types.
+      function createAutocomplete(input, panel) {
+        let options = [];
+        let visible = [];
+        let active = -1;
+        let filterByText = false;
+
+        function close() {
+          panel.hidden = true;
+          input.setAttribute('aria-expanded', 'false');
+          active = -1;
+        }
+
+        function highlight(index) {
+          const items = panel.querySelectorAll('.suggest-option');
+          items.forEach((el, i) => el.setAttribute('aria-selected', i === index ? 'true' : 'false'));
+          active = index;
+          if (items[index]) items[index].scrollIntoView({ block: 'nearest' });
+        }
+
+        function render() {
+          const query = input.value.trim().toLowerCase();
+          visible = filterByText && query
+            ? options.filter((o) => o.toLowerCase().includes(query))
+            : options.slice();
+          if (!visible.length) {
+            close();
+            return;
+          }
+          panel.innerHTML = visible.map((value, i) => (
+            '<li role="option" id="' + panel.id + '-' + i + '" data-index="' + i + '" aria-selected="false" ' +
+            'class="suggest-option px-3.5 py-2 cursor-pointer font-body text-body-md text-on-surface hover:bg-surface">' +
+            escapeHtml(value) + '</li>'
+          )).join('');
+          panel.hidden = false;
+          input.setAttribute('aria-expanded', 'true');
+          active = -1;
+        }
+
+        function choose(index) {
+          if (index < 0 || index >= visible.length) return;
+          input.value = visible[index];
+          close();
+        }
+
+        input.addEventListener('focus', () => { filterByText = false; render(); });
+        input.addEventListener('click', () => {
+          if (panel.hidden) { filterByText = false; render(); }
+        });
+        input.addEventListener('input', () => { filterByText = true; render(); });
+        input.addEventListener('blur', () => setTimeout(close, 120));
+        input.addEventListener('keydown', (e) => {
+          if (panel.hidden && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+            render();
+            return;
+          }
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            highlight(Math.min(active + 1, visible.length - 1));
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            highlight(Math.max(active - 1, 0));
+          } else if (e.key === 'Enter' && !panel.hidden && active >= 0) {
+            e.preventDefault();
+            choose(active);
+          } else if (e.key === 'Escape') {
+            close();
+          }
+        });
+        panel.addEventListener('mousedown', (e) => {
+          const li = e.target.closest('.suggest-option');
+          if (!li) return;
+          e.preventDefault();
+          choose(Number(li.getAttribute('data-index')));
+        });
+
+        return {
+          setOptions(values) {
+            options = values.slice();
+            if (document.activeElement === input) render();
+          },
+        };
+      }
+
+      const locationAutocomplete = createAutocomplete(
+        document.getElementById('input-location'),
+        document.getElementById('location-suggestions'),
+      );
+      const cuisineAutocomplete = createAutocomplete(
+        document.getElementById('input-cuisine'),
+        document.getElementById('cuisine-suggestions'),
+      );
+
+      async function bootstrap() {
+        try {
+          const healthResp = await fetch(apiUrl('/api/health'));
+          if (!healthResp.ok) throw new Error('health failed');
+          const health = await healthResp.json();
+          if (health.status === 'ok') {
+            const count = Number(health.restaurant_count || 0).toLocaleString('en-IN');
+            apiStatus.textContent = count + ' restaurants ready';
+            apiStatus.classList.remove('text-on-error-container');
+            apiStatus.classList.add('text-on-surface-muted');
+          } else {
+            apiStatus.textContent = 'API up · store unloaded';
+          }
+        } catch (_) {
+          apiStatus.textContent = 'API unreachable — start the backend';
+          apiStatus.classList.add('text-on-error-container');
+        }
+
+        try {
+          const [citiesResp, cuisinesResp] = await Promise.all([
+            fetch(apiUrl('/api/meta/cities')),
+            fetch(apiUrl('/api/meta/cuisines')),
+          ]);
+          if (citiesResp.ok) {
+            const data = await citiesResp.json();
+            locationAutocomplete.setOptions(data.cities || []);
+          }
+          if (cuisinesResp.ok) {
+            const data = await cuisinesResp.json();
+            cuisineAutocomplete.setOptions(data.cuisines || []);
+          }
+        } catch (_) {
+          /* free-text inputs still work */
+        }
+      }
+
+      budgetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => setBudget(btn.getAttribute('data-budget')));
+      });
+
+      ratingInput.addEventListener('input', () => {
+        ratingReadout.textContent = Number(ratingInput.value).toFixed(1) + ' ★';
+      });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        runRecommend(collectPreferences());
+      });
+
+      function resetForm() {
+        document.getElementById('input-location').value = 'Bangalore';
+        document.getElementById('input-cuisine').value = '';
+        document.getElementById('input-notes').value = '';
+        ratingInput.value = '4.0';
+        ratingReadout.textContent = '4.0 ★';
+        setBudget('Medium');
+        setViewState('idle');
+      }
+
+      btnClear.addEventListener('click', resetForm);
+      btnEmptyReset.addEventListener('click', resetForm);
+      btnRetry.addEventListener('click', () => {
+        runRecommend(lastPreferences || collectPreferences());
+      });
+
+      setViewState('idle');
+      bootstrap();
+    })();
+  </script>
+
+
+</body></html>
