@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
+import math
 import re
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from restaurant_rec.config import Settings, get_settings
@@ -299,6 +302,42 @@ def save_processed(df: pd.DataFrame, path: Path) -> Path:
     return path
 
 
+def _jsonable(value: object) -> object:
+    """Convert numpy/pandas values to plain JSON types (NaN → null)."""
+    if isinstance(value, np.generic):
+        value = value.item()
+    if value is None:
+        return None
+    if isinstance(value, float) and math.isnan(value):
+        return None
+    if isinstance(value, np.ndarray):
+        value = value.tolist()
+    if isinstance(value, (list, tuple)):
+        return [_jsonable(v) for v in value]
+    if isinstance(value, dict):
+        return {str(k): _jsonable(v) for k, v in value.items()}
+    return value
+
+
+def save_processed_json(df: pd.DataFrame, path: Path) -> Path:
+    """Atomically write the processed store as a JSON list of records.
+
+    Used by the serverless deploy, which avoids pyarrow/pandas Parquet IO.
+    """
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    records = [
+        {k: _jsonable(v) for k, v in row.items()}
+        for row in df.to_dict(orient="records")
+    ]
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with tmp.open("w", encoding="utf-8") as fh:
+        json.dump(records, fh, ensure_ascii=False, separators=(",", ":"))
+    tmp.replace(path)
+    logger.info("Wrote JSON store to %s (%d rows)", path, len(records))
+    return path
+
+
 def ingest(
     *,
     settings: Settings | None = None,
@@ -324,7 +363,9 @@ def ingest(
         meta["budget_low_max"],
         meta["budget_med_max"],
     )
-    return save_processed(processed, settings.data_path)
+    out = save_processed(processed, settings.data_path)
+    save_processed_json(processed, settings.data_path.with_suffix(".json"))
+    return out
 
 
 def main() -> None:

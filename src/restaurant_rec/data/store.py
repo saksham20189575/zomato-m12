@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 from pathlib import Path
 
@@ -12,9 +13,22 @@ from restaurant_rec.models import BudgetBand, Restaurant
 
 logger = logging.getLogger(__name__)
 
+STORE_COLUMNS = [
+    "id",
+    "name",
+    "location",
+    "cuisine",
+    "cost_for_two",
+    "budget_band",
+    "rating",
+    "votes",
+    "address",
+    "extra",
+]
+
 
 class RestaurantStore:
-    """Loads processed Parquet once and serves restaurant records."""
+    """Loads processed restaurant data once and serves restaurant records."""
 
     def __init__(self, df: pd.DataFrame) -> None:
         if df.empty:
@@ -38,9 +52,36 @@ class RestaurantStore:
         return cls(df)
 
     @classmethod
+    def from_json(cls, path: Path | str) -> RestaurantStore:
+        """Load the JSON export (list of records). Needs no pyarrow — used on Vercel."""
+        path = Path(path)
+        if not path.exists():
+            raise FileNotFoundError(
+                f"Processed store not found at {path}. Run: "
+                "python -m restaurant_rec.data.ingest"
+            )
+        try:
+            with path.open(encoding="utf-8") as fh:
+                records = json.load(fh)
+        except (OSError, ValueError) as exc:
+            raise RuntimeError(
+                f"Failed to read processed store at {path}: {exc}"
+            ) from exc
+        # Build columns from the schema (not dtype inference) so ids stay strings.
+        return cls(pd.DataFrame.from_records(records, columns=STORE_COLUMNS))
+
+    @classmethod
+    def from_path(cls, path: Path | str) -> RestaurantStore:
+        """Dispatch on file suffix: ``.json`` → JSON export, otherwise Parquet."""
+        path = Path(path)
+        if path.suffix.lower() == ".json":
+            return cls.from_json(path)
+        return cls.from_parquet(path)
+
+    @classmethod
     def from_settings(cls, settings: Settings | None = None) -> RestaurantStore:
         settings = settings or get_settings()
-        return cls.from_parquet(settings.data_path)
+        return cls.from_path(settings.data_path)
 
     @property
     def frame(self) -> pd.DataFrame:
@@ -99,7 +140,7 @@ class RestaurantStore:
         extra = row.get("extra")
         if not isinstance(extra, dict):
             extra = {}
-        address = row.get("address")
+        address = _as_optional_text(row.get("address"))
         return Restaurant(
             id=str(row["id"]),
             name=str(row["name"]),
@@ -109,9 +150,17 @@ class RestaurantStore:
             budget_band=budget_band,
             rating=_as_optional_float(row.get("rating")),
             votes=_as_optional_int(row.get("votes")),
-            address=(str(address) if address not in (None, "") else None),
+            address=address,
             extra=extra,
         )
+
+
+def _as_optional_text(value: object) -> str | None:
+    """Missing values (None, NaN, blank) become None; never the string 'nan'."""
+    if value is None or (isinstance(value, float) and pd.isna(value)):
+        return None
+    text = str(value).strip()
+    return text or None
 
 
 def _as_str_list(value: object) -> list[str]:

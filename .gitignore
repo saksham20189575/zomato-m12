@@ -31,6 +31,8 @@ data/raw/*
 !data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
+# Serverless deploy (Vercel) reads the JSON store; the Parquet copy stays ignored
+!data/processed/restaurants.json
 
 # OS / editor
 .DS_Store

@@ -1,0 +1,13 @@
+.venv
+.git
+.pytest_cache
+.DS_Store
+**/__pycache__
+.env
+.env.*
+tests
+scripts
+docs
+stitch_platemind_ai_dining_interface
+data/raw
+data/processed/restaurants.parquet
