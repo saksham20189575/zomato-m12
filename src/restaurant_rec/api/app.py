@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, AsyncIterator
@@ -22,14 +23,29 @@ logger = logging.getLogger(__name__)
 
 
 def resolve_ui_dir() -> Path | None:
-    """Locate ``ui/`` containing ``index.html`` (cwd or repo root from this file)."""
-    candidates = [
-        Path.cwd() / "ui",
-        Path(__file__).resolve().parents[3] / "ui",
-    ]
+    """Locate ``ui/`` containing ``index.html``.
+
+    Order: ``UI_DIR`` (set by Vercel ``index.py``), cwd, then repo root inferred
+    from this file when running from a ``src/`` checkout.
+    """
+    candidates: list[Path] = []
+    env_ui = os.environ.get("UI_DIR", "").strip()
+    if env_ui:
+        candidates.append(Path(env_ui))
+    candidates.append(Path.cwd() / "ui")
+    # src/restaurant_rec/api/app.py → parents[3] == repo root
+    try:
+        candidates.append(Path(__file__).resolve().parents[3] / "ui")
+    except IndexError:
+        pass
+    seen: set[Path] = set()
     for path in candidates:
-        if (path / "index.html").is_file():
-            return path
+        resolved = path.resolve()
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        if (resolved / "index.html").is_file():
+            return resolved
     return None
 
 

@@ -8,6 +8,7 @@ See docs for product and build context:
 - [Architecture](docs/architecture.md)
 - [Implementation plan](docs/implementation-plan.md)
 - [Edge cases](docs/edge-case.md)
+- [Vercel deployment](docs/deployment-plan.md)
 
 ## Requirements
 
@@ -94,13 +95,37 @@ To point a separately hosted copy of the HTML at another API origin:
 http://127.0.0.1:8000/?api=http://127.0.0.1:8000
 ```
 
+## Deploy (Vercel)
+
+The production surface is one Python Vercel Function (`index.py`) serving FastAPI + PlateMind UI. Config: `vercel.json`, `.python-version`, `.vercelignore`. Full steps: [docs/deployment-plan.md](docs/deployment-plan.md).
+
+```bash
+# Refresh the JSON store shipped with the function (after dataset changes)
+pip install -e ".[ingest]"
+python -m restaurant_rec.data.ingest
+
+# Preview, then production (set LLM_API_KEY in the Vercel project first)
+npx vercel
+npx vercel --prod
+```
+
+Smoke the same asset path Vercel uses:
+
+```bash
+DATA_PATH=data/processed/restaurants.json UI_DIR=ui \
+  uvicorn restaurant_rec.api.app:app --port 8000
+curl -s http://127.0.0.1:8000/api/health
+```
+
 ## Project layout
 
 ```text
+index.py              # Vercel ASGI entrypoint
+vercel.json           # function includes / maxDuration
 src/restaurant_rec/   # core package
 scripts/              # verification helpers
 ui/                   # PlateMind HTML UI (+ legacy Streamlit stub)
-data/raw|processed/   # dataset cache + store
+data/raw|processed/   # dataset cache + store (JSON tracked for Vercel)
 tests/                # unit / API tests
 docs/                 # planning docs
 stitch_platemind_ai_dining_interface/  # Stitch design source
@@ -108,4 +133,4 @@ stitch_platemind_ai_dining_interface/  # Stitch design source
 
 ## Status
 
-Phases 0–4 complete (scaffolding, data, Groq engine, FastAPI, PlateMind UI). Next: Phase 5 — hardening.
+Phases 0–4 complete (scaffolding, data, Groq engine, FastAPI, PlateMind UI). Vercel deploy wiring ready — see [deployment plan](docs/deployment-plan.md). Next: Phase 5 — hardening.

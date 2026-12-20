@@ -8,21 +8,37 @@ version = "0.1.0"
 description = "AI-powered restaurant recommendation system (Zomato use case)"
 readme = "README.md"
 requires-python = ">=3.11"
+# Runtime deps only: these are what the deployed API needs (Vercel bundle size
+# limit is 250 MB). Parquet IO and the legacy Streamlit stub are extras.
+# Runtime deps only: what the Vercel function needs (bundle size ~250 MB).
+# uvicorn is local-only; Vercel serves the ASGI app directly.
 dependencies = [
     "pydantic>=2.0",
     "pydantic-settings>=2.0",
     "pandas>=2.0",
-    "pyarrow>=14.0",
     "openai>=1.40",
     "fastapi>=0.115",
-    "uvicorn[standard]>=0.30",
     "httpx>=0.27",
-    "streamlit>=1.28",
 ]
 
 [project.optional-dependencies]
+# Local API server (`uvicorn restaurant_rec.api.app:app`)
+local = [
+    "uvicorn[standard]>=0.30",
+]
+# Parquet read/write (ingest + Parquet-backed tests)
+ingest = [
+    "pyarrow>=14.0",
+]
+# Optional legacy Streamlit stub (ui/app.py)
+legacy-ui = [
+    "streamlit>=1.28",
+]
 dev = [
     "pytest>=8.0",
+    "pyarrow>=14.0",
+    "streamlit>=1.28",
+    "uvicorn[standard]>=0.30",
 ]
 
 [tool.hatch.build.targets.wheel]
