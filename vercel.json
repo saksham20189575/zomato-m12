@@ -2,7 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "index.py": {
-      "includeFiles": "{src/**,ui/**,data/processed/restaurants.json}"
+      "maxDuration": 60,
+      "includeFiles": "{src/**,ui/**,data/processed/restaurants.json}",
+      "excludeFiles": "{tests/**,scripts/**,docs/**,stitch_*/**,data/raw/**,**/*.parquet,.venv/**}"
     }
   }
 }

@@ -1,13 +1,28 @@
-.venv
-.git
-.pytest_cache
+# Keep the Vercel upload lean. Runtime includes are also listed in vercel.json.
+.venv/
+venv/
+env/
+.git/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+__pycache__/
+*.pyc
+.coverage
+htmlcov/
+.cache/
 .DS_Store
-**/__pycache__
-.env
-.env.*
-tests
-scripts
-docs
-stitch_platemind_ai_dining_interface
-data/raw
-data/processed/restaurants.parquet
+
+# Local / offline-only data and design source
+data/raw/
+data/processed/*.parquet
+data/processed/*.tmp
+stitch_platemind_ai_dining_interface/
+
+# Dev-only trees (API + UI ship via includeFiles / package install)
+tests/
+scripts/
+docs/
+*.egg-info/
+dist/
+build/
